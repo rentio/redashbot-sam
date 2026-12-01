@@ -145,7 +145,9 @@ app.event('app_mention', async ({ client, body, say }) => {
     await say(`pong :table_tennis_paddle_and_ball: (Node.js ${process.version})`)
   } else {
     // One line per screenshot: who took what, and whether it worked. Uses console.log so it is
-    // written regardless of Bolt's logLevel. Never put the API key, URLs or the message text here.
+    // written regardless of Bolt's logLevel. Never put the API key or the message text here.
+    // The error message can include the URL page.goto opened, which for a dashboard is its
+    // public_url. That URL only exists for dashboards already shared, so we leave it in.
     const record = {
       event: 'redash_screenshot',
       user: body['event']['user'],
