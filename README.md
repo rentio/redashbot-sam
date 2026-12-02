@@ -18,9 +18,9 @@ You can also send a `ping` message with a mention to the bot, and it will respon
 
 ## Prerequisites
 
-- AWS SAM CLI
+- AWS SAM CLI 1.173.0 以上
 - Docker w/ Compose
-- Node.js
+- Node.js 26
 - ngrok
 
 ## Setup and Development
