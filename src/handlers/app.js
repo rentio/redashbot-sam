@@ -168,13 +168,15 @@ app.event('app_mention', async ({ client, body, say }) => {
 
 const fs = require('fs');
 
-module.exports.handler = async (event, context, callback) => {
+// Lambda rejects handlers with a third (callback) parameter on Node.js 24 and later
+// (Runtime.CallbackHandlerDeprecated), so the handler takes only event and context.
+module.exports.handler = async (event, context) => {
   const handler = await app.start()
 
   // slack will retry if response is not returned within 3 seconds.
   // https://api.slack.com/apis/connections/events-api#the-events-api__field-guide__error-handling__graceful-retries
   if (!event.headers['X-Slack-Retry-Num']) {
-    return handler(event, context, callback)
+    return handler(event, context)
   } else {
     return { statusCode: 200, body: JSON.stringify({ message: 'No need to resend' }) }
   }
