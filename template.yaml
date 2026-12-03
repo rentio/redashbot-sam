@@ -35,7 +35,7 @@ Globals:
   Function:
     Timeout: 30
     Runtime: nodejs26.x
-    MemorySize: 1024
+    MemorySize: 2048
     Environment:
       Variables:
         NODE_PATH: ./:/opt/nodejs/node_modules

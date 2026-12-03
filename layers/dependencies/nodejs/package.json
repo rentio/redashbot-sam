@@ -4,7 +4,7 @@
   "description": "Layer for dependencies",
   "dependencies": {
     "@sparticuz/chromium": "^158.0.0",
-    "puppeteer-core": "^25.17.0",
+    "puppeteer-core": "^25.19.0",
     "@slack/bolt": "^5.1.0"
   }
 }
