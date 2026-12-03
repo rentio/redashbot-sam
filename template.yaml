@@ -34,8 +34,8 @@ Conditions:
 Globals:
   Function:
     Timeout: 30
-    Runtime: nodejs22.x
-    MemorySize: 1024
+    Runtime: nodejs26.x
+    MemorySize: 2048
     Environment:
       Variables:
         NODE_PATH: ./:/opt/nodejs/node_modules
@@ -82,13 +82,13 @@ Resources:
     Properties:
       ContentUri: ./layers/dependencies/nodejs
       CompatibleRuntimes:
-        - nodejs22.x
+        - nodejs26.x
       CompatibleArchitectures:
         - x86_64
       Description: Layer for Dependencies
       RetentionPolicy: Retain
     Metadata:
-      BuildMethod: nodejs22.x
+      BuildMethod: nodejs26.x
 
   LogGroup:
     Type: AWS::Logs::LogGroup
