@@ -19,11 +19,9 @@ if [[ ! -f ssm-paths.yaml ]]; then
   exit 1
 fi
 
-# layers/dependencies/nodejs/package.json pins puppeteer-core and @sparticuz/chromium with
-# caret ranges and no lockfile, so `sam build`'s cache can keep reusing a version resolved
-# long ago (observed: a cached puppeteer-core install over a year old). Deploys always
-# rebuild from scratch to avoid silently shipping stale, potentially mismatched versions.
-sam build --no-cached
+# The layer's versions are pinned by layers/dependencies/nodejs/package-lock.json, and
+# template.yaml builds it with `npm ci` (UseNpmCi), so the build cache can't drift from it.
+sam build
 
 # If --profile is passed through, use the same profile when calling SSM.
 profile_args=()

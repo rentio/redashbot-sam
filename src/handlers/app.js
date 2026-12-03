@@ -1,4 +1,5 @@
 const { App, LogLevel, AwsLambdaReceiver } = require('@slack/bolt')
+const fs = require('fs')
 
 // @sparticuz/chromium and puppeteer-core are published as ES Modules, so they can't be
 // require()d from this CommonJS handler. Load them with a dynamic import() the first time they
@@ -131,13 +132,18 @@ const uploadScreenShot = async ({ client, body, record }) => {
     await browser.close()
   }
 
-  await client.filesUploadV2({
-    channel_id: body['event']['channel'],
-    initial_comment: `Taking screenshot of ${originalUrl}`,
-    file: filePath,
-    filename: fileName,
-    filetype: 'png'
-  })
+  try {
+    await client.filesUploadV2({
+      channel_id: body['event']['channel'],
+      initial_comment: `Taking screenshot of ${originalUrl}`,
+      file: filePath,
+      filename: fileName,
+      filetype: 'png'
+    })
+  } finally {
+    // Lambda reuses /tmp across invocations, so remove the screenshot once it is uploaded (or the upload failed)
+    await fs.promises.rm(filePath, { force: true })
+  }
 }
 
 app.event('app_mention', async ({ client, body, say }) => {
@@ -165,8 +171,6 @@ app.event('app_mention', async ({ client, body, say }) => {
     }
   }
 })
-
-const fs = require('fs');
 
 // Lambda rejects handlers with a third (callback) parameter on Node.js 24 and later
 // (Runtime.CallbackHandlerDeprecated), so the handler takes only event and context.
