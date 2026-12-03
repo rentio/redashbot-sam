@@ -19,9 +19,11 @@ if [[ ! -f ssm-paths.yaml ]]; then
   exit 1
 fi
 
-# The layer's versions are pinned by layers/dependencies/nodejs/package-lock.json, and
-# template.yaml builds it with `npm ci` (UseNpmCi), so the build cache can't drift from it.
-sam build
+# The layer's versions are pinned by layers/dependencies/nodejs/package-lock.json and installed
+# with `npm ci` (UseNpmCi in template.yaml). But sam build's cache only checks package.json, so
+# a change to package-lock.json alone (e.g. a Dependabot security update of a transitive
+# dependency) would reuse the old node_modules. Deploys always rebuild so the lockfile is applied.
+sam build --no-cached
 
 # If --profile is passed through, use the same profile when calling SSM.
 profile_args=()
