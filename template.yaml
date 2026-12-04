@@ -89,6 +89,8 @@ Resources:
       RetentionPolicy: Retain
     Metadata:
       BuildMethod: nodejs26.x
+      BuildProperties:
+        UseNpmCi: true
 
   LogGroup:
     Type: AWS::Logs::LogGroup

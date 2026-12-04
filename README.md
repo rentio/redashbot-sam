@@ -103,6 +103,21 @@ npm run dev
 
 If you want to change the font of the output image, add font file to `. /layers/dependencies/nodejs/fonts`.
 
+## Updating dependencies
+
+The layer's dependencies are pinned by `layers/dependencies/nodejs/package-lock.json`, and `sam build` installs them with `npm ci` (`UseNpmCi` in `template.yaml`). `npm ci` stops the build if `package.json` and `package-lock.json` don't match, so always update and commit both together.
+
+To change a dependency by hand, run `npm install` in `layers/dependencies/nodejs` with Node.js 26 (`.node-version`):
+
+```
+cd layers/dependencies/nodejs
+npm install <package>@<version>
+```
+
+Then commit both `package.json` and `package-lock.json`. Dependabot updates both in its pull requests.
+
+`bin/deploy` runs `sam build --no-cached`. Keep `--no-cached`: `sam build`'s cache only reinstalls dependencies when `package.json` changes, so an update to `package-lock.json` alone (e.g. a Dependabot security update of a transitive dependency) would not reach Lambda.
+
 ## Deployment
 
 The three secrets (`RedashApiKey`, `SlackBotToken`, `SlackSigningSecret`) are stored in SSM Parameter Store as `SecureString`s instead of `samconfig.yaml`, since this repository is public. `bin/deploy` fetches them at deploy time and merges them with the other `parameter_overrides` in `samconfig.yaml`.

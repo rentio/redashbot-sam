@@ -18,5 +18,6 @@ updates:
       patterns: ["*"]
       update-types: ["minor", "patch"]
   open-pull-requests-limit: 10
-  # No lockfile, so bump the ranges in package.json
+  # Bump the ranges in package.json and update package-lock.json with them, so they stay
+  # in sync for the `npm ci` that sam build runs (UseNpmCi in template.yaml)
   versioning-strategy: increase
