@@ -14,14 +14,20 @@ This is Slack bot for [Redash](https://redash.io/) built with [AWS SAM](https://
 
 Simply mention the configured bot in Slack with a Redash query or dashboard URL. The bot will take a screenshot of the corresponding visualization or dashboard and post it in the Slack channel.
 
-You can also send a `ping` message with a mention to the bot, and it will respond with `pong 🏓`.
+- Query: `https://<RedashHost>/queries/<id>` takes the query's first visualization. Add `#<visualization id>` to pick another one.
+- Dashboard: `https://<RedashHost>/dashboards/<id>-<slug>`. The bot screenshots the dashboard's public URL, so the dashboard must be shared (Share → Allow public access).
+
+The URL's host must match `RedashHost` exactly.
+
+You can also send a message containing `ping` with a mention to the bot, and it will respond with `pong 🏓` and the Node.js version it runs on.
 
 ## Prerequisites
 
-- AWS SAM CLI 1.173.0 以上
+- AWS SAM CLI 1.173.0 or later
+- AWS CLI (for deployment)
 - Docker w/ Compose
 - Node.js 26
-- ngrok
+- ngrok (for local development)
 
 ## Setup and Development
 
@@ -54,7 +60,7 @@ Copy and edit the sample configuration file:
 cp samconfig.yaml.sample samconfig.yaml
 ```
 
-Set the parameter_overrides in the default block:
+Set the parameter_overrides in the default block. `docker_network` must match the network Docker Compose created (`<directory name>_default`), so keep the directory name `redashbot-sam` or change it accordingly:
 ```
 default:
   # ...
@@ -66,6 +72,7 @@ default:
         - RedashApiKey=(Redash API Key)
         - SlackBotToken=(Slack Bot User OAuth Token)
         - SlackSigningSecret=(Slack Signing Secret)
+      docker_network: "redashbot-sam_default"
       # ...
 ```
 
@@ -78,7 +85,7 @@ ngrok http 3000
 
 Using a fixed domain is recommended:
 ```
-ngrok http your-domain.ngrok-free.app 3000
+ngrok http --url=your-domain.ngrok-free.app 3000
 ```
 
 **Configure Slack App**
@@ -94,6 +101,8 @@ ngrok http your-domain.ngrok-free.app 3000
     - Turn on Enable Events and set the Request URL to your ngrok URL
     - e.g., `https://your-domain.ngrok-free.app/slack/events`
     - Add the `app_mention` event under Subscribe to bot events
+  - Install the app to the workspace, then copy the Bot User OAuth Token and the Signing Secret (under Basic Information) into `samconfig.yaml`
+- Invite the bot to the channel you want to use
 
 **Run Locally**
 
@@ -101,7 +110,9 @@ ngrok http your-domain.ngrok-free.app 3000
 npm run dev
 ```
 
-If you want to change the font of the output image, add font file to `. /layers/dependencies/nodejs/fonts`.
+In the local environment, the bot only recognizes URLs whose host is `RedashHost` (`server:5000`), so mention it with e.g. `http://server:5000/queries/1`, not `http://localhost:5001/...`.
+
+If you want to change the font of the output image (e.g. to render Japanese text), add font files to `./layers/dependencies/nodejs/fonts`.
 
 ## Deployment
 
@@ -119,7 +130,7 @@ aws ssm put-parameter \
   --region ap-northeast-1
 ```
 
-Do this once for each of the three secrets, for each environment (staging/production).
+Do this once for each of the three secrets, for each environment (staging/production). `bin/deploy` reads them from `ap-northeast-1`.
 
 **Set up `ssm-paths.yaml` (local only, gitignored):**
 
@@ -142,7 +153,7 @@ production:
 
 ### Staging
 
-**Edit the `staging` section in samconfig.yaml (secrets are no longer set here):**
+**Edit the `staging` section in samconfig.yaml (secrets are not set here):**
 
 ```
 staging:
@@ -175,11 +186,11 @@ npm run deploy:staging -- --profile <profile>
 **After deployment:**
 
 - Attach an Elastic IP to the Lambda's network interface
-- Configure the API Gateway endpoint in your Slack app's Event Subscriptions
+- Set the Request URL in your Slack app's Event Subscriptions to the API Gateway endpoint (`https://<api id>.execute-api.ap-northeast-1.amazonaws.com/<Env>/slack/events`)
 
 ### Production
 
-**Edit the `production` section in samconfig.yaml (secrets are no longer set here):**
+**Edit the `production` section in samconfig.yaml (secrets are not set here):**
 
 ```
 production:
@@ -212,11 +223,10 @@ npm run deploy:production -- --profile <profile>
 **After deployment:**
 
 - Attach an Elastic IP to the Lambda's network interface
-- Configure the API Gateway endpoint in your Slack app's Event Subscriptions
+- Set the Request URL in your Slack app's Event Subscriptions to the API Gateway endpoint (`https://<api id>.execute-api.ap-northeast-1.amazonaws.com/<Env>/slack/events`)
 
 **NOTE**:
-Accessing Resources in a VPC
-If Redash is located in a VPC, set LambdaPublicSubnetId and LambdaSecurityGroupId in your samconfig.yaml to allow the Slack bot to access those resources.
+In staging and production, the Lambda function always runs in a VPC (`template.yaml`), so `LambdaPublicSubnetId` and `LambdaSecurityGroupId` are required. Lambda functions in a VPC get no public IP, which is why the Elastic IP above is needed to reach Slack (and Redash, if it is outside the VPC).
 
 ## Contributing
 
